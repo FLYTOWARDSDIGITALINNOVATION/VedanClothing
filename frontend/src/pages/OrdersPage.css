@@ -384,39 +384,6 @@
     gap: 12px;
 }
 
-.demo-controls {
-    display: flex;
-    gap: 8px;
-}
-
-.demo-btn {
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.2s;
-    text-transform: uppercase;
-}
-
-.demo-btn.ship {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border-color: #dbeafe;
-}
-
-.demo-btn.deliver {
-    background: #f0fdf4;
-    color: #15803d;
-    border-color: #dcfce7;
-}
-
-.demo-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
 .status-ordered {
     background: #eff6ff;
     color: #1d4ed8;
@@ -454,6 +421,7 @@
         font-size: 0.7rem;
     }
 }
+
 /* Back to Home Button Styling */
 /* Premium Classic eCommerce Back Button */
 .back-home-btn {
@@ -461,17 +429,20 @@
     align-items: center;
     gap: 12px;
     background: #ffffff;
-    color: #1e293b; /* Sophisticated Slate Dark */
+    color: #1e293b;
+    /* Sophisticated Slate Dark */
     border: 1px solid #e2e8f0;
     padding: 12px 24px;
-    border-radius: 50px; /* Pill shape is more modern/premium */
+    border-radius: 50px;
+    /* Pill shape is more modern/premium */
     font-weight: 600;
     font-size: 0.9rem;
     letter-spacing: 0.3px;
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1); /* Ultra smooth ease-out */
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    /* Ultra smooth ease-out */
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
     margin-bottom: 25px;
     width: fit-content;
@@ -480,20 +451,25 @@
 .back-home-btn svg {
     font-size: 0.9rem;
     transition: transform 0.4s ease;
-    color: #6366f1; /* Brand Purple only on the icon for focus */
+    color: #6366f1;
+    /* Brand Purple only on the icon for focus */
 }
 
 /* Hover Effects */
 .back-home-btn:hover {
     background: #ffffff;
-    color: #4f46e5; /* Text turns purple */
+    color: #4f46e5;
+    /* Text turns purple */
     border-color: #4f46e5;
-    transform: translateY(-3px); /* Classic "lift" effect */
-    box-shadow: 0 10px 20px rgba(79, 70, 229, 0.12); /* Soft purple glow */
+    transform: translateY(-3px);
+    /* Classic "lift" effect */
+    box-shadow: 0 10px 20px rgba(79, 70, 229, 0.12);
+    /* Soft purple glow */
 }
 
 .back-home-btn:hover svg {
-    transform: translateX(-5px); /* Icon glides left independently */
+    transform: translateX(-5px);
+    /* Icon glides left independently */
 }
 
 /* Subtle Active (Click) Effect */
@@ -540,4 +516,4 @@
     background: #fee2e2;
     border-color: #fca5a5;
     transform: translateY(-1px);
-}
+}

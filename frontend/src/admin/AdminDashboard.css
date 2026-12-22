@@ -33,6 +33,70 @@
   margin: 0;
 }
 
+.admin-overview {
+  margin-bottom: 30px;
+}
+
+.admin-overview h3 {
+  margin: 0 0 14px;
+  color: #374151;
+  font-size: 19px;
+}
+
+.admin-overview-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-overview-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 18px;
+  border: 1px solid #ede9fe;
+  border-radius: 12px;
+  background: #faf9ff;
+}
+
+.admin-overview-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.products-icon {
+  color: #6d28d9;
+  background: #ede9fe;
+}
+
+.revenue-icon {
+  color: #047857;
+  background: #d1fae5;
+}
+
+.admin-overview-card p {
+  margin: 0 0 5px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.admin-overview-card strong {
+  color: #111827;
+  font-size: 22px;
+}
+
+.admin-overview-error {
+  margin: 12px 0 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
 /* logout btn */
 .admin-header-btns {
   display: flex;
@@ -86,6 +150,7 @@
 /* buttons */
 .admin-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 20px;
   margin-bottom: 30px;
@@ -133,6 +198,10 @@
 
   .admin-actions {
     flex-direction: column;
+  }
+
+  .admin-overview-cards {
+    grid-template-columns: 1fr;
   }
 
   .admin-actions button {

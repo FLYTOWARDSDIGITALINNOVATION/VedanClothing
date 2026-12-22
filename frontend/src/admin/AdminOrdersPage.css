@@ -109,10 +109,37 @@
   background: #7c3aed;
   color: white;
   border: none;
-  padding: 8px 18px;
+  padding: 6px 12px;
   border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ao-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: #6b7280;
+}
+
+.ao-search:focus-within {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.ao-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #374151;
+  font-size: 0.95rem;
 }
 
 /* ================= TABLE ================= */
@@ -235,9 +262,13 @@
     gap: 10px;
   }
 
-  .filter-bar input,
-  .filter-btn {
+  .filter-bar input {
     width: 100%;
+  }
+
+  .filter-btn {
+    width: auto;
+    align-self: flex-start;
   }
 
   /* Table to Card Transformation */

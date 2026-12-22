@@ -66,6 +66,12 @@
   font-weight: 700;
 }
 
+.cart-variant {
+  margin: 8px 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
 /* Black Dustbin Visibility */
 .delete-btn {
   background: none;
@@ -177,6 +183,35 @@
   font-weight: 700;
   margin-top: 20px;
   cursor: pointer;
+}
+
+.whatsapp-order-btn {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  background: #25d366;
+  color: white;
+  border: none;
+  padding: 15px;
+  border-radius: 12px;
+  font-weight: 700;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.whatsapp-order-btn:hover {
+  background: #1daa55;
+}
+
+.whatsapp-order-note,
+.whatsapp-order-unavailable {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+  text-align: center;
 }
 
 /* Layout & Centering */

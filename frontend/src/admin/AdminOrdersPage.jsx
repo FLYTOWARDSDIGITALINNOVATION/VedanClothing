@@ -1,7 +1,8 @@
 import API_BASE_URL from '../api';
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Package, Clock, MapPin } from "lucide-react";
+import { ArrowLeft, Package, Clock, MapPin, Search } from "lucide-react";
+import { sortOrdersNewestFirst } from "../utils/orderSort";
 import "./AdminOrdersPage.css";
 
 const STATUS_OPTIONS = [
@@ -18,6 +19,7 @@ const AdminOrdersPage = () => {
   const [loading, setLoading] = useState(true);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedShippingOrder, setSelectedShippingOrder] = useState(null);
 
   // ✅ AUTH CHECK
@@ -55,7 +57,7 @@ const AdminOrdersPage = () => {
       console.log("Orders data:", data); // Debugging log
 
       if (data && Array.isArray(data.orders)) {
-        setOrders(data.orders);
+        setOrders(sortOrdersNewestFirst(data.orders));
       } else {
         console.error("Invalid data format:", data);
         setOrders([]);
@@ -71,6 +73,18 @@ const AdminOrdersPage = () => {
   useEffect(() => {
     fetchOrders();
   }, []);
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const filteredOrders = orders.filter((order) =>
+    [
+      order._id,
+      `#${order._id?.slice(-6) || ""}`,
+      order.userName,
+      order.userEmail,
+      order.productName,
+      order.status,
+    ].some((value) => String(value || "").toLowerCase().includes(normalizedSearch))
+  );
 
   // ✅ UPDATE STATUS
   const updateStatus = async (id, status) => {
@@ -125,8 +139,25 @@ const AdminOrdersPage = () => {
               </button>
             </div>
 
-            <div className="table-wrapper">
-              <table className="orders-table">
+            <label className="ao-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search orders"
+                placeholder="Search by order ID, customer, product, or status..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </label>
+
+            {filteredOrders.length === 0 ? (
+              <div className="empty-state">
+                <Package size={48} />
+                <p>No orders match your search</p>
+              </div>
+            ) : (
+              <div className="table-wrapper">
+                <table className="orders-table">
                 <thead>
                   <tr>
                     <th>ID</th>
@@ -140,7 +171,7 @@ const AdminOrdersPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.map((o) => (
+                  {filteredOrders.map((o) => (
                     <tr key={o._id}>
                       <td>
                         <span className="order-id">#{o._id?.slice(-6) || 'N/A'}</span>
@@ -165,7 +196,15 @@ const AdminOrdersPage = () => {
                         <br />
                         <small>{o.userEmail || 'No Email'}</small>
                       </td>
-                      <td>{o.productName || 'Unknown Product'}</td>
+                      <td>
+                        {o.productName || 'Unknown Product'}
+                        {(o.size || o.color) && (
+                          <small style={{ display: 'block', color: '#6b7280' }}>
+                            {[o.size && `Size: ${o.size}`, o.color && `Color: ${o.color}`]
+                              .filter(Boolean).join(' · ')}
+                          </small>
+                        )}
+                      </td>
                       <td>{o.quantity || 0}</td>
                       <td>₹{o.price || 0}</td>
                       <td>{o.createdAt ? new Date(o.createdAt).toLocaleString() : 'N/A'}</td>
@@ -210,8 +249,9 @@ const AdminOrdersPage = () => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+                </table>
+              </div>
+            )}
 
             {/* Shipping Details Modal */}
             {selectedShippingOrder && (

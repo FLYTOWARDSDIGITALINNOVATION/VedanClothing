@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaStar, FaBoxOpen, FaArrowLeft, FaCheck } from "react-icons/fa";
 import Footer from "../components/Footer";
+import { sortOrdersNewestFirst } from "../utils/orderSort";
 import "./OrdersPage.css";
 
 const OrdersPage = () => {
@@ -14,26 +15,27 @@ const OrdersPage = () => {
     const [comment, setComment] = useState("");
     const [hover, setHover] = useState(null);
 
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = (() => {
+        try { return JSON.parse(localStorage.getItem("user")); } catch { return null; }
+    })();
+    const userEmail = user?.email;
 
     useEffect(() => {
-        if (!user) {
+        if (!userEmail) {
             setLoading(false);
             return;
         }
-        if (user?.email) {
-            fetch(`${API_BASE_URL}/orders/${user.email}`)
-                .then((res) => res.json())
-                .then((data) => {
-                    setOrders(data);
-                    setLoading(false);
-                })
-                .catch((err) => {
-                    console.error("Error fetching orders:", err);
-                    setLoading(false);
-                });
-        }
-    }, [user]);
+        fetch(`${API_BASE_URL}/orders/${userEmail}`)
+            .then((res) => res.json())
+            .then((data) => {
+                setOrders(sortOrdersNewestFirst(data));
+                setLoading(false);
+            })
+            .catch((err) => {
+                console.error("Error fetching orders:", err);
+                setLoading(false);
+            });
+    }, [userEmail]);
 
     const handleOpenModal = (order) => {
         setSelectedOrder(order);
@@ -74,22 +76,6 @@ const OrdersPage = () => {
         } catch (err) {
             console.error(err);
             alert("Error submitting review");
-        }
-    };
-
-    const updateOrderStatus = async (orderId, nextStatus) => {
-        try {
-            const res = await fetch(`${API_BASE_URL}/orders/${orderId}/status`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status: nextStatus })
-            });
-            if (res.ok) {
-                const updatedOrder = await res.json();
-                setOrders(prev => prev.map(o => o._id === orderId ? updatedOrder.order : o));
-            }
-        } catch (err) {
-            console.error("Failed to update status:", err);
         }
     };
 
@@ -156,6 +142,12 @@ const OrdersPage = () => {
                                         <div className="product-info">
                                             <span className="product-name">{order.productName}</span>
                                             <span className="product-qty">Quantity: {order.quantity}</span>
+                                            {(order.size || order.color) && (
+                                                <span className="product-qty">
+                                                    {[order.size && `Size: ${order.size}`, order.color && `Color: ${order.color}`]
+                                                        .filter(Boolean).join(" · ")}
+                                                </span>
+                                            )}
                                             <div className="order-dates">
                                                 {order.shippedAt && (
                                                     <span className="date-info shipped">
@@ -181,20 +173,6 @@ const OrdersPage = () => {
                                         <button className="rate-btn" onClick={() => handleOpenModal(order)}>
                                             <FaStar /> Rate & Review
                                         </button>
-
-
-                                        <div className="demo-controls">
-                                            {order.status === "Ordered" && (
-                                                <button className="demo-btn ship" onClick={() => updateOrderStatus(order._id, "Shipped")}>
-                                                    Ship Item
-                                                </button>
-                                            )}
-                                            {order.status === "Shipped" && (
-                                                <button className="demo-btn deliver" onClick={() => updateOrderStatus(order._id, "Delivered")}>
-                                                    Mark Delivered
-                                                </button>
-                                            )}
-                                        </div>
                                     </div>
                                 </div>
                             );

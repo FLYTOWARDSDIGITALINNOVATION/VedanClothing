@@ -54,26 +54,27 @@ export const CartProvider = ({ children }) => {
   const addToCart = async (product) => {
     const email = getUserEmail();
     const pid = product._id || product.id;
-
+    const size = product.size || "";
+    const color = product.color || "";
+    const variantKey = product.variantKey !== undefined
+      ? product.variantKey
+      : (size || color ? JSON.stringify([size, color]) : "");
+    const quantity = Number(product.qty) || 1;
     const newCartItem = {
       ...product,
       productId: pid,
-      qty: 1
+      price: Number(product.price),
+      unitPrice: Number(product.price),
+      taxPercentage: Number(product.taxPercentage) || 0,
+      size,
+      color,
+      variantKey,
+      qty: quantity
     };
-
-    setCart(prev => {
-      const exists = prev.find(p => p.productId === pid);
-      if (exists) {
-        return prev.map(p =>
-          p.productId === pid ? { ...p, qty: p.qty + 1 } : p
-        );
-      }
-      return [...prev, newCartItem];
-    });
 
     if (email) {
       try {
-        await fetch(`${API_BASE_URL}/cart`, {
+        const response = await fetch(`${API_BASE_URL}/cart`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -83,24 +84,50 @@ export const CartProvider = ({ children }) => {
             price: product.price,
             img: product.image || product.img,
             taxPercentage: product.taxPercentage || 0,
-            qty: 1
+            qty: quantity,
+            size,
+            color,
+            variantKey,
           })
         });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Failed to add item to cart");
       } catch (err) {
         console.error("Failed to sync add to cart:", err);
+        throw err;
       }
     }
 
+    setCart(prev => {
+      const exists = prev.find(p =>
+        String(p.productId || p._id || p.id) === String(pid) &&
+        (p.variantKey || "") === variantKey
+      );
+      if (exists) {
+        return prev.map(p =>
+          String(p.productId || p._id || p.id) === String(pid) &&
+          (p.variantKey || "") === variantKey
+            ? { ...p, ...newCartItem, qty: Number(p.qty) + quantity }
+            : p
+        );
+      }
+      return [...prev, newCartItem];
+    });
     return true;
   };
 
-  const removeFromCart = async (id) => {
+  const removeFromCart = async (item) => {
     const email = getUserEmail();
-    setCart(prev => prev.filter(p => p.productId !== id));
+    const productId = typeof item === "object" ? item.productId : item;
+    const variantKey = typeof item === "object" ? (item.variantKey || "") : "";
+    setCart(prev => prev.filter(p =>
+      !(String(p.productId || p._id || p.id) === String(productId) &&
+        (p.variantKey || "") === variantKey)
+    ));
 
     if (email) {
       try {
-        await fetch(`${API_BASE_URL}/cart/${email}/${id}`, {
+        await fetch(`${API_BASE_URL}/cart/${email}/${productId}?variantKey=${encodeURIComponent(variantKey)}`, {
           method: "DELETE"
         });
       } catch (err) {
@@ -109,36 +136,43 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const updateQty = async (id, newQty) => {
+  const updateQty = async (item, newQty) => {
     const email = getUserEmail();
+    const productId = typeof item === "object" ? item.productId : item;
+    const variantKey = typeof item === "object" ? (item.variantKey || "") : "";
     if (newQty < 1) {
-      removeFromCart(id);
+      removeFromCart(item);
       return;
     }
 
-    setCart(prev =>
-      prev.map(p =>
-        String(p.productId) === String(id)
-          ? { ...p, qty: Number(newQty) }
-          : p
-      )
-    );
-
     if (email) {
       try {
-        await fetch(`${API_BASE_URL}/cart/update-qty`, {
+        const response = await fetch(`${API_BASE_URL}/cart/update-qty`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userEmail: email,
-            productId: id,
-            qty: newQty
+            productId,
+            qty: newQty,
+            variantKey,
           })
         });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Failed to update quantity");
       } catch (err) {
         console.error("Failed to sync update qty:", err);
+        alert(err.message || "Unable to update quantity");
+        return;
       }
     }
+
+    setCart(prev =>
+      prev.map(p =>
+        String(p.productId) === String(productId) && (p.variantKey || "") === variantKey
+          ? { ...p, qty: Number(newQty) }
+          : p
+      )
+    );
   };
 
   const clearCart = async () => {

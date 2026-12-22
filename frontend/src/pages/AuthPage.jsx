@@ -119,7 +119,11 @@ const AuthPage = () => {
             if (data.user.isAdmin) {
                 navigate("/admin");
             } else {
-                const destination = location.state?.fromCheckout ? "/checkout" : "/home";
+                const destination = location.state?.returnToProfile
+                    ? "/profile"
+                    : location.state?.fromCheckout
+                        ? "/checkout"
+                        : "/home";
                 navigate(destination);
             }
         } catch (err) {
@@ -289,7 +293,7 @@ const AuthPage = () => {
                                                 <input type="checkbox" />
                                                 Remember me
                                             </label>
-                                            <a href="/" className="forgot-password">Forgot password?</a>
+                                            <Link to="/forgot-password" className="forgot-password">Forgot password?</Link>
                                         </motion.div>
                                         
                                         {error && <p className="error-text">{error}</p>}

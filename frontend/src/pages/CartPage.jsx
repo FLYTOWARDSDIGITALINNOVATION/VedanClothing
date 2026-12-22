@@ -1,8 +1,9 @@
 import API_BASE_URL from '../api';
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import { Trash2, ChevronLeft } from "lucide-react";
+import { getCartSubtotal, getCartTax, getItemUnitPrice } from "../utils/cartPricing";
+import { Trash2, ChevronLeft, MessageCircle } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./CartPage.css";
@@ -10,15 +11,61 @@ import "./CartPage.css";
 const CartPage = () => {
   const { cart, removeFromCart, updateQty } = useCart();
   const navigate = useNavigate();
+  const [whatsappNumber, setWhatsappNumber] = useState('');
 
-  const subtotal = cart.reduce(
-    (acc, item) => acc + (Number(item.unitPrice || item.price) * Number(item.qty)),
-    0
-  );
-
-
-  const tax = subtotal * 0.08;
+  const subtotal = getCartSubtotal(cart);
+  const tax = getCartTax(cart);
   const total = subtotal + tax;
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/settings`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Failed to load store settings");
+        return response.json();
+      })
+      .then((settings) => setWhatsappNumber(settings.whatsappNumber || ''))
+      .catch((error) => console.error("Failed to load WhatsApp ordering settings:", error));
+  }, []);
+
+  const handleWhatsAppOrder = () => {
+    const items = cart.map((item, index) => {
+      const quantity = Number(item.qty);
+      const image = item.img || item.image || "";
+      const imageUrl = image
+        ? (/^https?:\/\//i.test(image)
+          ? image
+          : `${API_BASE_URL}${image.startsWith("/") ? "" : "/"}${image}`)
+        : "";
+      const variant = [
+        item.size && `Size: ${item.size}`,
+        item.color && `Color: ${item.color}`,
+      ].filter(Boolean);
+
+      return [
+        `${index + 1}. ${item.name}`,
+        ...variant.map((detail) => `   ${detail}`),
+        `   Quantity: ${quantity}`,
+        `   Price: ₹${(getItemUnitPrice(item) * quantity).toFixed(2)}`,
+        ...(imageUrl ? [`   Image: ${imageUrl}`] : []),
+      ];
+    }).flat();
+
+    const message = [
+      "Hello, I'd like to place this order:",
+      "",
+      ...items,
+      "",
+      `Subtotal: ₹${subtotal.toFixed(2)}`,
+      `Tax: ₹${tax.toFixed(2)}`,
+      `Total: ₹${total.toFixed(2)}`,
+    ].join("\n");
+    const number = whatsappNumber.replace(/\D/g, "");
+    window.open(
+      `https://wa.me/${number}?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
 
   return (
     <div className="cart-page-wrapper">
@@ -63,7 +110,7 @@ const CartPage = () => {
                 }
 
                 return (
-                  <div key={item.productId} className="cart-product-card">
+                  <div key={`${item.productId}-${item.variantKey || ""}`} className="cart-product-card">
                     <img
                       src={imageSrc}
                       alt={item.name}
@@ -75,25 +122,31 @@ const CartPage = () => {
                         <h3>{item.name}</h3>
                         <button
                           className="delete-btn"
-                          onClick={() => removeFromCart(item.productId)}
+                          onClick={() => removeFromCart(item)}
                         >
                           <Trash2 size={18} />
                         </button>
                       </div>
 
                       <div className="product-footer">
+                        {(item.size || item.color) && (
+                          <p className="cart-variant">
+                            {[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`]
+                              .filter(Boolean).join(" · ")}
+                          </p>
+                        )}
                         <div className="qty-controls">
-                          <button onClick={() => updateQty(item.productId, item.qty - 1)}>
+                          <button onClick={() => updateQty(item, item.qty - 1)}>
                             -
                           </button>
                           <span>{item.qty}</span>
-                          <button onClick={() => updateQty(item.productId, item.qty + 1)}>
+                          <button onClick={() => updateQty(item, item.qty + 1)}>
                             +
                           </button>
                         </div>
 
                         <span className="current-price">
-                          ₹{(Number(item.unitPrice || item.price) * Number(item.qty)).toFixed(2)}
+                          ₹{(getItemUnitPrice(item) * Number(item.qty)).toFixed(2)}
                         </span>
 
 
@@ -132,6 +185,25 @@ const CartPage = () => {
                 >
                   Proceed to Checkout
                 </button>
+                {whatsappNumber ? (
+                  <>
+                    <button
+                      className="whatsapp-order-btn"
+                      onClick={handleWhatsAppOrder}
+                      type="button"
+                    >
+                      <MessageCircle size={19} />
+                      Order via WhatsApp
+                    </button>
+                    <p className="whatsapp-order-note">
+                      Review the message in WhatsApp and tap Send to place your order.
+                    </p>
+                  </>
+                ) : (
+                  <p className="whatsapp-order-unavailable">
+                    WhatsApp ordering is not set up yet. Add the store number in Admin Settings.
+                  </p>
+                )}
               </div>
             </div>
           </div>

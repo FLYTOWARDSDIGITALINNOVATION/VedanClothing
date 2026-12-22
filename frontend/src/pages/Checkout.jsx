@@ -1,13 +1,17 @@
 import API_BASE_URL from '../api';
 import React, { useState, useEffect } from 'react';
 import { useCart } from "../context/CartContext";
+import { getCartSubtotal, getCartTax, getItemUnitPrice } from "../utils/cartPricing";
 import { ChevronLeft, Lock } from 'lucide-react';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import './Checkout.css';
 
 const Checkout = () => {
   const { cart, clearCart } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isBuyNowCheckout = Array.isArray(location.state?.checkoutItems);
+  const checkoutItems = isBuyNowCheckout ? location.state.checkoutItems : cart;
   const user = JSON.parse(localStorage.getItem("user"));
 
   // State for selection logic
@@ -46,8 +50,8 @@ const Checkout = () => {
   }, []);
 
   // Calculations
-  const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const tax = cart.reduce((acc, item) => acc + (item.price * item.qty) * ((item.taxPercentage || 0) / 100), 0);
+  const subtotal = getCartSubtotal(checkoutItems);
+  const tax = getCartTax(checkoutItems);
   const total = subtotal + tax + shippingCost;
 
   const loadRazorpayScript = () => {
@@ -118,11 +122,13 @@ const Checkout = () => {
                   orderDetails: {
                     userEmail: user.email,
                     userName: user.name,
-                    items: cart.map(item => ({
+                    items: checkoutItems.map(item => ({
                       name: item.name,
                       productId: item.productId || item._id || item.id,
+                      size: item.size || "",
+                      color: item.color || "",
                       qty: item.qty,
-                      price: item.price,
+                      price: getItemUnitPrice(item),
                     })),
                     shippingAddress: shippingInfo,
                   }
@@ -134,8 +140,8 @@ const Checkout = () => {
                 throw new Error(errData.message || "Payment verification failed");
               }
 
-              if (clearCart) await clearCart();
-              navigate('/order-success', { state: { purchasedItems: cart } });
+              if (clearCart && !isBuyNowCheckout) await clearCart();
+              navigate('/order-success', { state: { purchasedItems: checkoutItems } });
             } catch (err) {
               console.error("Payment verification error:", err);
               alert(`Payment verification failed: ${err.message}`);
@@ -307,8 +313,8 @@ const Checkout = () => {
               <h3>Order Summary</h3>
 
               <div className="itemized-list">
-                {cart.map(item => (
-                  <div key={item.id} className="summary-product">
+                {checkoutItems.map(item => (
+                  <div key={`${item.productId}-${item.variantKey || ""}`} className="summary-product">
                     {/* ✅ Robust Image Loading Logic */}
                     <img
                       src={(item.image || item.img || "").startsWith("/")
@@ -318,8 +324,14 @@ const Checkout = () => {
                     />
                     <div className="sp-details">
                       <p className="sp-name">{item.name}</p>
+                      {(item.size || item.color) && (
+                        <p className="sp-qty">
+                          {[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`]
+                            .filter(Boolean).join(" · ")}
+                        </p>
+                      )}
                       <p className="sp-qty">Qty: {item.qty}</p>
-                      <p className="sp-price">₹{item.price.toFixed(2)}</p>
+                      <p className="sp-price">₹{getItemUnitPrice(item).toFixed(2)}</p>
                     </div>
                   </div>
                 ))}

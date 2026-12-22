@@ -58,9 +58,14 @@ const RemoveProductPage = () => {
         }
     };
 
-    const filteredProducts = products.filter((product) =>
-        product.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+    const filteredProducts = products.filter((product) => {
+        const categoryName =
+            typeof product.category === "string" ? product.category : product.category?.name;
+        return [product.name, categoryName, product.price].some((value) =>
+            String(value ?? "").toLowerCase().includes(normalizedSearch)
+        );
+    });
 
     return (
         <div className="remove-product-page">
@@ -76,7 +81,8 @@ const RemoveProductPage = () => {
                     <Search size={20} className="search-icon" />
                     <input
                         type="text"
-                        placeholder="Search products to remove..."
+                        aria-label="Search products"
+                        placeholder="Search by product, category, or price..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />

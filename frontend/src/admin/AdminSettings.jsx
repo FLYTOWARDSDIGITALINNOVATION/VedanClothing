@@ -5,6 +5,7 @@ import './AdminSettings.css';
 
 const AdminSettings = () => {
   const [shippingAmount, setShippingAmount] = useState(0);
+  const [whatsappNumber, setWhatsappNumber] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ const AdminSettings = () => {
       if (res.ok) {
         const data = await res.json();
         setShippingAmount(data.shippingAmount || 0);
+        setWhatsappNumber(data.whatsappNumber || '');
       }
     } catch (err) {
       console.error("Failed to fetch settings", err);
@@ -39,6 +41,13 @@ const AdminSettings = () => {
     e.preventDefault();
     setSaving(true);
     const token = localStorage.getItem("token");
+    const normalizedWhatsAppNumber = whatsappNumber.replace(/\D/g, '');
+    if (normalizedWhatsAppNumber && (normalizedWhatsAppNumber.length < 8 || normalizedWhatsAppNumber.length > 15)) {
+      alert("Enter a WhatsApp number with country code (8 to 15 digits).");
+      setSaving(false);
+      return;
+    }
+
     try {
       const res = await fetch(`${API_BASE_URL}/admin/settings`, {
         method: "PUT",
@@ -46,7 +55,10 @@ const AdminSettings = () => {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
         },
-        body: JSON.stringify({ shippingAmount: Number(shippingAmount) })
+        body: JSON.stringify({
+          shippingAmount: Number(shippingAmount),
+          whatsappNumber: normalizedWhatsAppNumber,
+        })
       });
       if (res.ok) {
         alert("Settings updated successfully!");
@@ -83,6 +95,20 @@ const AdminSettings = () => {
               required
             />
             <small>This amount will be applied to all orders during checkout.</small>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="store-whatsapp-number">Store WhatsApp Number</label>
+            <input
+              id="store-whatsapp-number"
+              type="tel"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              placeholder="919876543210"
+            />
+            <small>
+              Include the country code. Customers can send their cart here using WhatsApp.
+            </small>
           </div>
           
           <button type="submit" className="save-btn" disabled={saving}>

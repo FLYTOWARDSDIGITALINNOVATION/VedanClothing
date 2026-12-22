@@ -85,7 +85,6 @@ const Footer = () => {
                             <li><Link to="/wishlist">Wishlist</Link></li>
                             <li><Link to="/profile">Account Settings</Link></li>
                             <li><Link to="/customer-service">Contact Us</Link></li>
-                            <li><Link to="/customer-service">Returns & Privacy</Link></li>
                         </ul>
                     </div>
 
@@ -120,7 +119,6 @@ const Footer = () => {
                     <div className="footer-legal">
                         <p>&copy; {new Date().getFullYear()} VEDAN Clothing. All rights reserved.</p>
                         <div className="legal-links">
-                            <Link to="/customer-service">Privacy</Link>
                             <Link to="/customer-service">Terms</Link>
                             <Link to="/customer-service">Cookies</Link>
                         </div>

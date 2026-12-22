@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 import tshirt1 from "../assets/tshirt1.png";
 import tshirt2 from "../assets/tshirt2.png";
@@ -7,14 +8,73 @@ import tshirt4 from "../assets/tshirt4.png";
 import "./hero.css";
 
 const slides = [
-  { id: 1, img: tshirt1, title: "Classic Comfort", subtitle: "Round Neck Series", discount: "Premium Quality" },
-  { id: 2, img: tshirt2, title: "Urban Edge", subtitle: "Oversized Fit", discount: "New Collection" },
-  { id: 3, img: tshirt3, title: "Signature Style", subtitle: "Polo Essentials", discount: "Timeless Design" },
-  { id: 4, img: tshirt4, title: "Daily Minimal", subtitle: "Essential Wear", discount: "Best Sellers" }
+  {
+    id: 1,
+    img: tshirt1,
+    title: "Classic Comfort",
+    subtitle: "Round Neck Series",
+    discount: "Premium Quality",
+    matchers: ["round neck", "round"],
+    fallbackCategory: "Round Neck",
+  },
+  {
+    id: 2,
+    img: tshirt2,
+    title: "Urban Edge",
+    subtitle: "Oversized Fit",
+    discount: "New Collection",
+    matchers: ["oversized"],
+    fallbackCategory: "Oversized T-shirts",
+  },
+  {
+    id: 3,
+    img: tshirt3,
+    title: "Signature Style",
+    subtitle: "Polo Essentials",
+    discount: "Timeless Design",
+    matchers: ["polo"],
+    fallbackCategory: "Polo tshirt",
+  },
+  {
+    id: 4,
+    img: tshirt4,
+    title: "Daily Minimal",
+    subtitle: "Essential Wear",
+    discount: "Best Sellers",
+    matchers: ["tshirt", "t-shirt", "essential"],
+    fallbackCategory: "tshirt",
+  },
 ];
 
-function Hero() {
+const getSlideTargetPath = (slide, categories = []) => {
+  const safeCategories = Array.isArray(categories) ? categories : [];
+
+  for (const matcher of slide.matchers) {
+    const exact = safeCategories.find(
+      (cat) => (cat?.name || "").trim().toLowerCase() === matcher
+    );
+    if (exact?.name) {
+      return `/category/${encodeURIComponent(exact.name)}`;
+    }
+  }
+
+  for (const matcher of slide.matchers) {
+    const partial = safeCategories.find((cat) =>
+      (cat?.name || "").trim().toLowerCase().includes(matcher)
+    );
+    if (partial?.name) {
+      return `/category/${encodeURIComponent(partial.name)}`;
+    }
+  }
+
+  return slide.fallbackCategory
+    ? `/category/${encodeURIComponent(slide.fallbackCategory)}`
+    : "/shop";
+};
+
+function Hero({ categories = [] }) {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -24,6 +84,7 @@ function Hero() {
   }, []);
 
   const slide = slides[currentSlide];
+  const targetPath = getSlideTargetPath(slide, categories);
 
   return (
     <section className="hero-section-wrapper">
@@ -41,7 +102,7 @@ function Hero() {
           </p>
 
           <div className="hero-buttons">
-            <button className="primary-btn">
+            <button className="primary-btn" onClick={() => navigate(targetPath)}>
               Shop Now <FaArrowRight />
             </button>
 
@@ -61,7 +122,9 @@ function Hero() {
                 <strong>{slide.subtitle}</strong>
                 <span>{slide.discount}</span>
               </div>
-              <button className="mini-shop-btn">Shop</button>
+              <button className="mini-shop-btn" onClick={() => navigate(targetPath)}>
+                Explore
+              </button>
             </div>
           </div>
         </div>

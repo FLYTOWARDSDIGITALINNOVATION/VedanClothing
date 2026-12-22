@@ -13,15 +13,15 @@ export const WishlistProvider = ({ children }) => {
   }, [wishlist]);
 
   const addToWishlist = (product) => {
-    const pid = product._id || product.id;
+    const pid = product._id || product.id || product.productId;
     setWishlist(prev =>
-      prev.some(p => (p._id || p.id) === pid) ? prev : [...prev, product]
+      prev.some(p => (p._id || p.id || p.productId) === pid) ? prev : [...prev, product]
     );
   };
 
   const removeFromWishlist = (id) => {
     setWishlist(prev =>
-      prev.filter(p => (p._id || p.id) !== id)
+      prev.filter(p => (p._id || p.id || p.productId) !== id)
     );
   };
 

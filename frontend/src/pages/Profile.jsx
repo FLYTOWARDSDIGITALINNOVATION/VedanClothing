@@ -1,7 +1,7 @@
 import API_BASE_URL from '../api';
 // src/pages/Profile.jsx
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 import Footer from "../components/Footer";
@@ -11,6 +11,7 @@ import {
   FaShoppingBag, FaShieldAlt, FaChevronRight,
   FaArrowLeft
 } from "react-icons/fa";
+import { sortOrdersNewestFirst } from "../utils/orderSort";
 import "./Profile.css";
 
 const Profile = () => {
@@ -33,7 +34,6 @@ const Profile = () => {
   const [addressLabel, setAddressLabel] = useState("");
   const [addressText, setAddressText] = useState("");
 
-  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -44,6 +44,9 @@ const Profile = () => {
     return (
       <div style={{ textAlign: "center", marginTop: "120px" }}>
         <h2>Please login to view your profile</h2>
+        <Link to="/auth" state={{ returnToProfile: true }}>
+          Sign in to update your password
+        </Link>
       </div>
     );
   }
@@ -61,7 +64,7 @@ const Profile = () => {
 
         setUser(safeUser);
         setAddresses(safeUser?.addresses || []);
-        setOrders(ordersData || []);
+        setOrders(sortOrdersNewestFirst(ordersData));
         setWishlist(wishlistData || []);
       })
       .catch(() => {
@@ -100,21 +103,23 @@ const Profile = () => {
       return alert("Passwords do not match");
     }
 
+    const token = localStorage.getItem("token");
     const res = await fetch(`${API_BASE_URL}/user/update-password`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({
         email: userEmail,
-        currentPassword,
         newPassword
       })
     });
 
-    const data = await res.json();
-    alert(data.message || "Password updated");
+    const data = await res.json().catch(() => ({}));
+    alert(data.message || (res.ok ? "Password updated" : "Failed to update password"));
 
     if (res.ok) {
-      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     }
@@ -265,7 +270,6 @@ const Profile = () => {
             </div>
 
             <div className="security-form-card">
-              <input type="password" placeholder="Current Password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
               <input type="password" placeholder="New Password" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
               <input type="password" placeholder="Confirm Password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
               <button className="update-pwd-btn" onClick={handleChangePassword}>Update Password</button>
