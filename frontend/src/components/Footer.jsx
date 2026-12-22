@@ -119,8 +119,8 @@ const Footer = () => {
                     <div className="footer-legal">
                         <p>&copy; {new Date().getFullYear()} VEDAN Clothing. All rights reserved.</p>
                         <div className="legal-links">
-                            <Link to="/customer-service">Terms</Link>
-                            <Link to="/customer-service">Cookies</Link>
+                            <Link to="/terms" state={{ policyId: 'terms-and-conditions' }}>Terms</Link>
+                            <Link to="/terms" state={{ policyId: 'privacy-policy' }}>Privacy Policy</Link>
                         </div>
                     </div>
                     
@@ -135,7 +135,7 @@ const Footer = () => {
 
                 <div className="footer-address">
                     <FaMapMarkerAlt />
-                    <span>Cotton Mill Road, Pappa Nagar, Near Balamurugan Mess, Tirupur 641 603</span>
+                    <span>Kamaraj Nagar 2nd Street, Near Priya Bakery, Tirupur 641602</span>
                 </div>
             </div>
 

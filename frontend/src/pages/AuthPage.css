@@ -271,6 +271,33 @@
   font-weight: 500;
 }
 
+.terms-check {
+  align-items: flex-start;
+  line-height: 1.6;
+  min-width: 0;
+}
+
+.terms-check input {
+  flex: 0 0 auto;
+  margin: 0.3em 0 0;
+}
+
+.terms-check span {
+  min-width: 0;
+}
+
+.terms-check a {
+  display: inline;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .terms-check {
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+}
+
 .forgot-password {
   color: var(--primary-color);
   text-decoration: none;

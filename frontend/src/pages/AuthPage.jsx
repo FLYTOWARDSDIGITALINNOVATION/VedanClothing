@@ -377,7 +377,7 @@ const AuthPage = () => {
                                         <motion.div variants={itemVariants} className="form-actions checkbox-only">
                                             <label className="terms-check">
                                                 <input type="checkbox" onChange={(e) => setAcceptedTerms(e.target.checked)}/>
-                                                I agree to the <a href="/">Terms</a> and <a href="/">Privacy Policy</a>
+                                                <span>I agree to the <Link to="/terms" state={{ policyId: 'terms-and-conditions' }}>Terms</Link> and <Link to="/terms" state={{ policyId: 'privacy-policy' }}>Privacy Policy</Link></span>
                                             </label>
                                         </motion.div>
                                         

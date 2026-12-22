@@ -26,6 +26,7 @@ import OrdersPage from "./pages/OrdersPage"; // ✅ Import Orders Page
 import CustomerService from "./pages/CustomerService"; // ✅ Import Customer Service Page
 import Profile from "./pages/Profile";
 import PasswordRecovery from "./pages/PasswordRecovery";
+import TermsPage from "./pages/TermsPage";
 function App() {
   return (
     <WishlistProvider>
@@ -50,6 +51,7 @@ function App() {
             <Route path="/order-success" element={<OrderSuccess />} /> {/* ✅ Success Page */}
             <Route path="/product/:id" element={<ProductDetailPage />} />
             <Route path="/customer-service" element={<CustomerService />} />
+            <Route path="/terms" element={<TermsPage />} />
 
             {/* Admin Route (Optional if you have it) */}
             {/* Admin Route */}
